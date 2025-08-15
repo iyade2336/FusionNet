@@ -1,0 +1,195 @@
+📝 الوصف الكامل للمشروع
+
+أريدك أن تبني لي مشروع متجر خدمات رقمية شبيه بموقع Dhru Fusion، باستخدام Next.js 14 App Router + TypeScript + TailwindCSS + Firebase (Auth, Firestore, Storage, Admin SDK) مع ربطه بواجهة API لموقع Moogold.
+
+1. قاعدة البيانات
+
+قاعدة البيانات: Firebase Firestore.
+
+المجموعات (Collections):
+
+users
+
+uid (string)
+
+email (string)
+
+displayName (string)
+
+role (string: "user" أو "admin")
+
+balance (number)
+
+createdAt (timestamp)
+
+services
+
+id (string)
+
+name (string)
+
+description (string)
+
+price (number)
+
+image (string URL)
+
+category (string)
+
+deliveryTime (string)
+
+inputFields (array of { label, placeholder, required, name })
+
+orders
+
+id (string)
+
+userId (string)
+
+serviceId (string)
+
+status (string: "pending", "accepted", "rejected", "completed")
+
+inputData (object)
+
+price (number)
+
+createdAt (timestamp)
+
+notifications
+
+id (string)
+
+userId (string)
+
+title (string)
+
+message (string)
+
+createdAt (timestamp)
+
+read (boolean)
+
+2. الربط مع Moogold API
+
+بيانات الدخول API:
+
+User ID: 227850
+
+Partner ID: f6194f28634c2aaa2d3ba27144a4ac1f
+
+Secret: i6vWHZmPsz
+
+Allowed IP: 2a09:8280:1::8d:ece6:0
+
+المسارات المطلوبة:
+
+/api/provider/get-services → جلب جميع الخدمات من Moogold وتخزينها في Firestore.
+
+/api/provider/place-order → إرسال طلب شراء خدمة وخصم الرصيد.
+
+/api/provider/order-status → جلب حالة الطلب من Moogold.
+
+استخدام axios للاتصال بالـ API.
+
+3. واجهة المستخدم (User Dashboard)
+
+/dashboard/services
+
+عرض جميع الخدمات مع البحث والفلترة حسب التصنيف.
+
+زر "اطلب الآن" يفتح نموذج تعبئة بيانات الخدمة.
+
+/dashboard/orders
+
+عرض جميع الطلبات الخاصة بالمستخدم.
+
+فلترة حسب الحالة: Pending / Accepted / Rejected / Completed.
+
+/dashboard/profile
+
+عرض بيانات المستخدم.
+
+طلب تعبئة رصيد.
+
+/dashboard/notifications
+
+عرض الإشعارات المرسلة للمستخدم.
+
+4. لوحة الإدارة (Admin Panel)
+
+/admin/services
+
+إضافة / تعديل / حذف الخدمات يدويًا أو بمزامنة من Moogold.
+
+/admin/orders
+
+عرض جميع الطلبات.
+
+تغيير حالة الطلب (Pending, Accepted, Rejected, Completed).
+
+البحث والفلترة حسب المستخدم أو الحالة.
+
+/admin/users
+
+عرض جميع المستخدمين.
+
+تعبئة رصيد، تعديل بيانات، حذف حساب.
+
+/admin/analytics
+
+عرض إحصائيات (عدد الطلبات، المبيعات، أفضل الخدمات).
+
+5. التصميم (UI/UX)
+
+مكتبة CSS: TailwindCSS.
+
+مكونات:
+
+Navbar علوي فيه تسجيل دخول/خروج.
+
+Sidebar في لوحة التحكم (Dashboard/Admin).
+
+بطاقات (Cards) لعرض الخدمات.
+
+جداول (Tables) لعرض الطلبات والمستخدمين.
+
+ألوان:
+
+رئيسي: #0F172A (أزرق داكن)
+
+ثانوي: #38BDF8 (أزرق سماوي)
+
+خلفية: #F1F5F9 (رمادي فاتح)
+
+أيقونات: Lucide-react.
+
+6. الحماية والصلاحيات
+
+تسجيل الدخول/التسجيل عبر Firebase Auth (Email/Password).
+
+بعد التسجيل يتم إنشاء مستند users/{uid} برصيد 0 و role=user.
+
+حماية صفحات /admin/* بحيث لا يراها إلا من له role=admin.
+
+قواعد Firestore تمنع أي تعديل إلا بصلاحية مناسبة.
+
+7. الميزات الإضافية
+
+توليد PDF فاتورة لكل طلب.
+
+إرسال إشعارات (Notifications) عند تغيير حالة الطلب.
+
+دعم رفع صور الخدمات عبر Firebase Storage.
+
+واجهة متجاوبة (Responsive) مع الموبايل.
+
+🔹 إذا تضع هذا الوصف في Cursor أو Replit Ghostwriter سيكتب لك جميع الملفات:
+
+/app/(pages) للصفحات.
+
+/app/api/... للمسارات الخاصة بالـ API.
+
+/lib/firebase.ts لتهيئة Firebase.
+
+/components/... للمكونات.

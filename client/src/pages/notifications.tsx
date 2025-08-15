@@ -105,7 +105,7 @@ export default function Notifications() {
                               {notification.title}
                             </h3>
                             {!notification.read && (
-                              <Badge variant="secondary" size="sm">New</Badge>
+                              <Badge variant="secondary">New</Badge>
                             )}
                           </div>
                           <p className="text-gray-600 mb-2" data-testid="text-notification-message">

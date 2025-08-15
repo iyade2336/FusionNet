@@ -1,0 +1,155 @@
+1️⃣ ملف إعدادات Firebase
+
+أنشئ ملف lib/firebase.ts:
+
+// lib/firebase.ts
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
+// بيانات مشروعك من Firebase Console
+const firebaseConfig = {
+  apiKey: "AIzaSyCBdNwOXRCxvZgStN8KGnojNAEoHZ0i_ZQ",
+  authDomain: "sensorsync-75ec3.firebaseapp.com",
+  databaseURL: "https://sensorsync-75ec3-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "sensorsync-75ec3",
+  storageBucket: "sensorsync-75ec3.firebasestorage.app",
+  messagingSenderId: "338174962067",
+  appId: "1:338174962067:web:657036bf67d70be7656066"
+};
+
+// منع تكرار التهيئة
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+2️⃣ صفحة تسجيل الدخول /app/login/page.tsx
+"use client";
+
+import { useState } from "react";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push("/dashboard");
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <form
+        onSubmit={handleLogin}
+        className="p-6 bg-white rounded-lg shadow-lg space-y-4"
+      >
+        <h1 className="text-2xl font-bold">تسجيل الدخول</h1>
+        <input
+          type="email"
+          placeholder="البريد الإلكتروني"
+          className="w-full p-2 border rounded"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="كلمة المرور"
+          className="w-full p-2 border rounded"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && <p className="text-red-500">{error}</p>}
+        <button
+          type="submit"
+          className="w-full bg-blue-600 text-white p-2 rounded"
+        >
+          دخول
+        </button>
+      </form>
+    </div>
+  );
+}
+
+3️⃣ صفحة التسجيل /app/register/page.tsx
+"use client";
+
+import { useState } from "react";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+
+export default function RegisterPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "users", userCredential.user.uid), {
+        name,
+        email,
+        balance: 0,
+        role: "user",
+        createdAt: serverTimestamp(),
+      });
+      router.push("/dashboard");
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <form
+        onSubmit={handleRegister}
+        className="p-6 bg-white rounded-lg shadow-lg space-y-4"
+      >
+        <h1 className="text-2xl font-bold">إنشاء حساب</h1>
+        <input
+          type="text"
+          placeholder="الاسم"
+          className="w-full p-2 border rounded"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          type="email"
+          placeholder="البريد الإلكتروني"
+          className="w-full p-2 border rounded"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="كلمة المرور"
+          className="w-full p-2 border rounded"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && <p className="text-red-500">{error}</p>}
+        <button
+          type="submit"
+          className="w-full bg-green-600 text-white p-2 rounded"
+        >
+          تسجيل
+        </button>
+      </form>
+    </div>
+  );
+}

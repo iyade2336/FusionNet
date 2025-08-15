@@ -17,7 +17,7 @@ export default function AdminOrders() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -74,7 +74,7 @@ export default function AdminOrders() {
   }
 
   const filteredOrders = orders?.filter((order: any) => 
-    !statusFilter || order.status === statusFilter
+    statusFilter === "all" || order.status === statusFilter
   ) || [];
 
   return (
@@ -101,7 +101,7 @@ export default function AdminOrders() {
                       <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="" data-testid="status-all">All Status</SelectItem>
+                      <SelectItem value="all" data-testid="status-all">All Status</SelectItem>
                       <SelectItem value="pending" data-testid="status-pending">Pending</SelectItem>
                       <SelectItem value="accepted" data-testid="status-accepted">Accepted</SelectItem>
                       <SelectItem value="completed" data-testid="status-completed">Completed</SelectItem>

@@ -11,7 +11,7 @@ import type { Service } from "@shared/schema";
 
 export default function Services() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
 
@@ -20,7 +20,7 @@ export default function Services() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchQuery) params.append("search", searchQuery);
-      if (selectedCategory) params.append("category", selectedCategory);
+      if (selectedCategory && selectedCategory !== "all") params.append("category", selectedCategory);
       
       const response = await fetch(`/api/services?${params}`);
       if (!response.ok) throw new Error("Failed to fetch services");
@@ -66,7 +66,7 @@ export default function Services() {
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="" data-testid="category-all">All Categories</SelectItem>
+                    <SelectItem value="all" data-testid="category-all">All Categories</SelectItem>
                     {categories.map((category) => (
                       <SelectItem key={category} value={category} data-testid={`category-${category.toLowerCase()}`}>
                         {category}

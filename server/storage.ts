@@ -105,14 +105,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createService(service: InsertService): Promise<Service> {
-    const [newService] = await db.insert(services).values(service).returning();
+    const [newService] = await db.insert(services).values({
+      ...service,
+      inputFields: service.inputFields || []
+    }).returning();
     return newService;
   }
 
   async updateService(id: string, service: Partial<InsertService>): Promise<Service> {
+    const updateData: any = { ...service, updatedAt: new Date() };
+    if (service.inputFields) {
+      updateData.inputFields = service.inputFields;
+    }
     const [updatedService] = await db
       .update(services)
-      .set({ ...service, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(services.id, id))
       .returning();
     return updatedService;

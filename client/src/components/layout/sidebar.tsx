@@ -61,9 +61,9 @@ export default function Sidebar() {
             return (
               <li key={item.name}>
                 <Link href={item.href}>
-                  <a
+                  <div
                     className={cn(
-                      "group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                      "group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer",
                       item.current
                         ? "bg-secondary bg-opacity-10 text-secondary"
                         : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
@@ -77,7 +77,7 @@ export default function Sidebar() {
                         {item.count}
                       </span>
                     )}
-                  </a>
+                  </div>
                 </Link>
               </li>
             );

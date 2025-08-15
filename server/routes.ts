@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { isAuthenticated } from "./firebaseAuth";
 import { insertServiceSchema, insertOrderSchema, insertNotificationSchema } from "@shared/schema";
 import axios from "axios";
 
@@ -14,13 +14,14 @@ const MOOGOLD_CONFIG = {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -67,7 +68,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Orders routes
   app.get('/api/orders', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
       const orders = await storage.getUserOrders(userId);
       res.json(orders);
     } catch (error) {
@@ -78,7 +80,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/orders', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
       const user = await storage.getUser(userId);
       
       if (!user) {
@@ -136,7 +139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Notifications routes
   app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
       const notifications = await storage.getUserNotifications(userId);
       res.json(notifications);
     } catch (error) {
@@ -158,7 +162,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Balance routes
   app.get('/api/balance/transactions', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
       const transactions = await storage.getUserBalanceTransactions(userId);
       res.json(transactions);
     } catch (error) {
@@ -169,7 +174,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/balance/topup', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
       const { amount } = req.body;
       
       if (!amount || parseFloat(amount) <= 0) {
@@ -210,7 +216,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -225,7 +233,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/orders', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -240,7 +250,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/admin/orders/:id/status', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -264,7 +276,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/services', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -280,7 +294,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/admin/services/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -295,7 +311,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/admin/services/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -311,7 +329,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Moogold API integration routes
   app.get('/api/provider/get-services', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -336,7 +356,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/provider/place-order', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -365,7 +387,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/provider/order-status/:orderId', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const userId = req.firebaseUser?.uid;
+      if (!userId) return res.status(401).json({ message: "User not authenticated" });
+      const user = await storage.getUser(userId);
       if (!user || user.role !== 'admin') {
         return res.status(403).json({ message: "Access denied" });
       }

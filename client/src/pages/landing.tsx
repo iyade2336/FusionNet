@@ -1,11 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Zap, ShoppingBag, Shield, Clock } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Landing() {
-  const handleLogin = () => {
-    window.location.href = "/api/login";
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary to-slate-800 flex items-center justify-center p-4">
@@ -22,14 +20,15 @@ export default function Landing() {
             Your gateway to premium digital services. Access gaming accounts, streaming subscriptions, 
             software licenses, and educational platforms all in one place.
           </p>
-          <Button 
-            size="lg" 
-            className="bg-secondary hover:bg-sky-600 text-white px-8 py-4 text-lg"
-            onClick={handleLogin}
-            data-testid="button-login"
-          >
-            Get Started
-          </Button>
+          <Link href="/login">
+            <Button 
+              size="lg" 
+              className="bg-secondary hover:bg-sky-600 text-white px-8 py-4 text-lg"
+              data-testid="button-login"
+            >
+              Get Started
+            </Button>
+          </Link>
         </div>
 
         {/* Features Grid */}
@@ -82,20 +81,33 @@ export default function Landing() {
               <div className="mx-auto w-16 h-16 bg-secondary rounded-xl flex items-center justify-center mb-4">
                 <Zap className="w-8 h-8 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-primary mb-2">Welcome Back</h2>
-              <p className="text-gray-600">Sign in to access your digital services</p>
+              <h2 className="text-2xl font-bold text-primary mb-2">Join Our Platform</h2>
+              <p className="text-gray-600">Sign in or create an account to access digital services</p>
             </div>
             
-            <Button 
-              className="w-full bg-primary hover:bg-slate-800 text-white py-3 text-lg"
-              onClick={handleLogin}
-              data-testid="button-signin"
-            >
-              Sign In with Replit
-            </Button>
+            <div className="space-y-3">
+              <Link href="/login">
+                <Button 
+                  className="w-full bg-primary hover:bg-slate-800 text-white py-3 text-lg"
+                  data-testid="button-signin"
+                >
+                  Sign In
+                </Button>
+              </Link>
+              
+              <Link href="/register">
+                <Button 
+                  variant="outline" 
+                  className="w-full border-primary text-primary hover:bg-primary hover:text-white py-3 text-lg"
+                  data-testid="button-signup"
+                >
+                  Create Account
+                </Button>
+              </Link>
+            </div>
             
             <p className="text-center text-sm text-gray-500 mt-4">
-              New to our platform? Signing in will create your account automatically.
+              Join thousands of users accessing premium digital services.
             </p>
           </CardContent>
         </Card>
